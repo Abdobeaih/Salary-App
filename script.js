@@ -1,6 +1,4 @@
-/**
- * Configuration Constants
- */
+// Configuration Constants
 const CONFIG = {
     EXCHANGE_RATE: 14.1937, // Derived from screenshot: 700 * 14.1937 ≈ 9935.59
     WORKING_HOURS: 160,
@@ -16,9 +14,7 @@ const CONFIG = {
     }
 };
 
-/**
- * Login Functionality
- */
+// Login Functionality
 const loginForm = document.getElementById('loginForm');
 const loginSection = document.getElementById('loginSection');
 const appSection = document.getElementById('appSection');
@@ -39,9 +35,7 @@ loginForm.addEventListener('submit', function(e) {
     }
 });
 
-/**
- * Logout Functionality
- */
+// Logout Functionality
 document.getElementById('logoutBtn').addEventListener('click', function() {
     appSection.style.display = 'none';
     loginSection.style.display = 'flex';
@@ -52,9 +46,7 @@ document.getElementById('logoutBtn').addEventListener('click', function() {
     document.getElementById('password').value = '';
 });
 
-/**
- * Event Listener for adding an employee
- */
+// Event Listener for adding an employee
 document.getElementById('addEmployeeBtn').addEventListener('click', function() {
     const name = document.getElementById('employeeName').value;
     const basicInput = parseFloat(document.getElementById('basicSalary').value) || 0;
@@ -97,9 +89,7 @@ document.getElementById('addEmployeeBtn').addEventListener('click', function() {
     });
 });
 
-/**
- * Safely adds an employee row to the table to prevent XSS
- */
+// Safely adds an employee row to the table to prevent XSS
 function addEmployeeToTable(data) {
     const tableBody = document.querySelector('#salaryTable tbody');
     const row = document.createElement('tr');
@@ -127,9 +117,7 @@ function addEmployeeToTable(data) {
     tableBody.appendChild(row);
 }
 
-/**
- * Event Listener for clearing the table
- */
+// Event Listener for clearing the table
 document.getElementById('clearEmployeesBtn').addEventListener('click', function() {
     document.querySelector('#salaryTable tbody').innerHTML = '';
 });
