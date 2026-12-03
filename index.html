@@ -1,96 +1,119 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Salary App </title>
-    <meta name="description" content="Salary App: manage employee salaries.">
+    <title>Salary App</title>
+    <meta name="description" content="Salary App: calculate and manage employee salaries, overtime and tax. Works offline in your browser.">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main>
-    <!-- Login Section -->
-    <div id="loginSection" class="login-container">
-        <div class="login-box">
-            <h1>Login</h1>
-            <form id="loginForm">
-                <div class="form-group">
-                    <input type="text" id="username" placeholder="Username" required>
-                </div>
-                <div class="form-group">
-                    <input type="password" id="password" placeholder="Password" required>
-                </div>
-                <button type="submit" class="btn btn-blue">Login</button>
-            </form>
-        </div>
-    </div>
+<main id="main">
+    <section id="lockSection" class="card lock" hidden>
+        <h1 data-i18n="appName">Salary App</h1>
+        <p id="lockHint" class="muted"></p>
+        <form id="lockForm" autocomplete="off">
+            <label for="pin" data-i18n="passcode">Passcode</label>
+            <input id="pin" type="password" inputmode="numeric" minlength="4" required>
+            <p id="lockError" class="error" role="alert"></p>
+            <button type="submit" class="btn primary" id="lockBtn"></button>
+        </form>
+        <p class="muted small" data-i18n="pinNote">This passcode only locks the screen on this device. Data stays in this browser and is not encrypted.</p>
+    </section>
 
-    <!-- App Section (Hidden by default) -->
-    <div id="appSection" class="container" style="display: none;">
-        <header>
-            <h1>Salary App</h1>
-            <button id="logoutBtn" class="logout-btn">Logout</button>
+    <section id="appSection" hidden>
+        <header class="topbar">
+            <h1 data-i18n="appName">Salary App</h1>
+            <div class="topbar-actions">
+                <button type="button" id="langBtn" class="btn" aria-label="Switch language">العربية</button>
+                <button type="button" id="settingsBtn" class="btn" data-i18n="settings">Settings</button>
+                <button type="button" id="lockNowBtn" class="btn" data-i18n="lock">Lock</button>
+            </div>
         </header>
 
-        <div class="form-container">
-            <div class="input-row">
-                <input type="text" id="employeeName" placeholder="Name" value="Ahmed">
-                <input type="number" id="basicSalary" placeholder="Basic" value="700">
-            </div>
-            <div class="input-row">
-                <input type="number" id="bonus" placeholder="Bonus" value="60">
-                <input type="number" id="penalty" placeholder="Penalty" value="25">
-            </div>
-            <div class="input-row">
-                <input type="number" id="extraHours" placeholder="Extra Hours" value="7">
-                <select id="role">
-                    <option value="Admin">Admin</option>
-                    <option value="Employee">Employee</option>
-                </select>
-            </div>
-            <div class="input-row">
-                <select id="currency">
-                    <option value="Saudi Arabia Rial">Saudi Arabia Rial</option>
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                </select>
-            </div>
-        </div>
+        <section class="stats" aria-label="Totals">
+            <div class="stat"><span class="muted" data-i18n="employees">Employees</span><strong id="sCount">0</strong></div>
+            <div class="stat"><span class="muted" data-i18n="totalGross">Total gross</span><strong id="sGross">0</strong></div>
+            <div class="stat"><span class="muted" data-i18n="totalTax">Total tax</span><strong id="sTax">0</strong></div>
+            <div class="stat"><span class="muted" data-i18n="totalNet">Total net</span><strong id="sNet">0</strong></div>
+        </section>
 
-        <div class="actions">
-            <button id="addEmployeeBtn" class="btn btn-blue">Add Employee</button>
-            <button id="clearEmployeesBtn" class="btn btn-red">Clear Employees</button>
-        </div>
+        <section class="card">
+            <h2 id="formTitle" data-i18n="addEmployee">Add employee</h2>
+            <form id="empForm" novalidate>
+                <div class="grid">
+                    <div class="field"><label for="fName" data-i18n="name">Name</label><input id="fName" required maxlength="80"></div>
+                    <div class="field"><label for="fRole" data-i18n="role">Role</label><select id="fRole"></select></div>
+                    <div class="field"><label for="fCur" data-i18n="currency">Currency</label><select id="fCur"></select></div>
+                    <div class="field"><label for="fBasic" data-i18n="basic">Basic salary</label><input id="fBasic" type="number" min="0" step="any" required></div>
+                    <div class="field"><label for="fBonus" data-i18n="bonus">Bonus</label><input id="fBonus" type="number" min="0" step="any" value="0"></div>
+                    <div class="field"><label for="fPenalty" data-i18n="penalty">Penalty</label><input id="fPenalty" type="number" min="0" step="any" value="0"></div>
+                    <div class="field"><label for="fHours" data-i18n="extraHours">Extra hours</label><input id="fHours" type="number" min="0" step="any" value="0"></div>
+                </div>
+                <p id="formError" class="error" role="alert"></p>
+                <div class="actions">
+                    <button type="submit" class="btn primary" id="saveBtn" data-i18n="add">Add</button>
+                    <button type="button" class="btn" id="cancelEdit" hidden data-i18n="cancel">Cancel</button>
+                </div>
+            </form>
+        </section>
 
-        <div class="table-container">
-            <table id="salaryTable">
-                <thead>
-                    <tr>
-                        <th rowspan="2">Name</th>
-                        <th rowspan="2">Basic</th>
-                        <th rowspan="2">Bonus</th>
-                        <th rowspan="2">Penalty</th>
-                        <th colspan="3">Extra Hours</th>
-                        <th rowspan="2">Gross</th>
-                        <th colspan="2">Taxes</th>
-                        <th rowspan="2">Net Salary</th>
-                    </tr>
-                    <tr>
-                        <th>No. of Hours</th>
-                        <th>Hour Value</th>
-                        <th>Total</th>
-                        <th>Rate</th>
-                        <th>Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Employee rows will be added here -->
-                </tbody>
-            </table>
-        </div>
-    </div>
-    </main>
-    <script src="script.js"></script>
+        <section class="card">
+            <div class="toolbar">
+                <input id="search" type="search" data-i18n-ph="search" placeholder="Search" aria-label="Search">
+                <select id="sort" aria-label="Sort">
+                    <option value="added" data-i18n="sortAdded">Newest</option>
+                    <option value="name" data-i18n="sortName">Name</option>
+                    <option value="net" data-i18n="sortNet">Net salary</option>
+                </select>
+                <button type="button" class="btn" id="csvBtn" data-i18n="exportCsv">Export CSV</button>
+                <button type="button" class="btn danger" id="clearBtn" data-i18n="clearAll">Clear all</button>
+            </div>
+            <div class="table-wrap">
+                <table id="salaryTable">
+                    <thead><tr>
+                        <th scope="col" data-i18n="name">Name</th>
+                        <th scope="col" data-i18n="role">Role</th>
+                        <th scope="col" data-i18n="basic">Basic</th>
+                        <th scope="col" data-i18n="bonus">Bonus</th>
+                        <th scope="col" data-i18n="penalty">Penalty</th>
+                        <th scope="col" data-i18n="extraHours">Extra hours</th>
+                        <th scope="col" data-i18n="overtime">Overtime</th>
+                        <th scope="col" data-i18n="gross">Gross</th>
+                        <th scope="col" data-i18n="tax">Tax</th>
+                        <th scope="col" data-i18n="net">Net</th>
+                        <th scope="col" data-i18n="actions">Actions</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <p id="emptyMsg" class="muted" data-i18n="empty">No employees yet.</p>
+        </section>
+    </section>
+
+    <dialog id="settingsDlg">
+        <form method="dialog" id="settingsForm">
+            <h2 data-i18n="settings">Settings</h2>
+            <div class="grid">
+                <div class="field"><label for="sOut" data-i18n="payCurrency">Payout currency code</label><input id="sOut" maxlength="5" required></div>
+                <div class="field"><label for="sHours" data-i18n="workHours">Working hours per month</label><input id="sHours" type="number" min="1" step="any" required></div>
+                <div class="field"><label for="sOt" data-i18n="otMult">Overtime multiplier</label><input id="sOt" type="number" min="0" step="any" required></div>
+                <div class="field"><label for="sTaxAdmin" data-i18n="taxAdmin">Tax rate, Admin (%)</label><input id="sTaxAdmin" type="number" min="0" max="100" step="any" required></div>
+                <div class="field"><label for="sTaxEmp" data-i18n="taxEmp">Tax rate, Employee (%)</label><input id="sTaxEmp" type="number" min="0" max="100" step="any" required></div>
+            </div>
+            <h3 data-i18n="rates">Exchange rates (1 unit = payout currency)</h3>
+            <div class="grid" id="ratesGrid"></div>
+            <p id="rateStatus" class="muted small"></p>
+            <p id="settingsError" class="error" role="alert"></p>
+            <div class="actions">
+                <button type="button" class="btn" id="fetchRates" data-i18n="fetchRates">Update rates online</button>
+                <button type="submit" class="btn primary" value="save" data-i18n="save">Save</button>
+                <button type="button" class="btn" id="settingsClose" data-i18n="close">Close</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+<script src="app.js"></script>
 </body>
 </html>
